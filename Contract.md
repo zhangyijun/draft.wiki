@@ -87,7 +87,8 @@ event Cancel(address tokenGet, uint amountGet, address tokenGive,
   uint amountGive, uint expires, uint nonce, address user, uint remainAmount);
 ```
 ### _撮合_ （make）
-### 链上主要存储结构
+
+## 链上主要存储结构
 
 #### 用户Tokens余额
 这个结构里，首先是Token，再是User，好处是每个Token都只有部分用户有，链上存储结构较合理，单需要offchain做索引，方便获取用户帐户全部信息
@@ -98,11 +99,29 @@ event Cancel(address tokenGet, uint amountGet, address tokenGive,
 ```
 
 #### 订单执行余额（tokenGive）
-*注意：订单*
+
 ```
   // (order-hash => RemainAmount (Give token amount))
   mapping (bytes32 =>  uint) public orderRemains; 
 
+  // 其中 Order hash计算如下 (EtherDelta没有user)
+  bytes32 hash = sha256(this, tokenGet, amountGet, tokenGive, amountGive, 
+    expires, nonce, user);
+```
+
+### 附 以德的存储结构
+```
+  //mapping of token addresses to mapping of account balances (token=0 means Ether)
+  mapping (address => mapping (address => uint)) public tokens; 
+
+  //mapping of user accounts to mapping of order hashes to booleans (true = submitted by user, equivalent to offchain signature)
+  mapping (address => mapping (bytes32 => bool)) public orders;
+
+  //mapping of user accounts to mapping of order hashes to uints (amount of order that has been filled)
+  mapping (address => mapping (bytes32 => uint)) public orderFills; 
+
+  // 另外，每次Order操作都去检查Order的signature 是否必要？
+  ecrecover(sha3("\x19Ethereum Signed Message:\n32", hash),v,r,s) == user)
 ```
 
 ### 管理与参数、策略
