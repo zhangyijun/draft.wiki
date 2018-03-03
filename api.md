@@ -65,7 +65,7 @@
    */
   orders: [ // orders update?
     {
-      hash: '', // eth 交易 hash ？
+      hash: '', // eth 交易 hash ？etherscan
       orderhash: '', // 交易hash
       tokenGet: '',  // token 地址
       amountGet: '',  // token 数量
@@ -117,7 +117,7 @@
       "updated":"2018-02-28T17:26:11.686344"
     },
   orders: [
-  // 格式与上orders相同
+  // 格式与上orders相同，但是前端展示要做不同处理，结束的、失效、非法的Order要从列表删除
   ],
   trades: [{
   // 格式与上tradings相同
