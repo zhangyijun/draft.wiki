@@ -759,7 +759,9 @@ continue  // 继续循环
 ```
 5. SessionProcessor的内部循环
 在processor.process()内部，还有一个处理AI流式响应的循环：
+
 5.1 流事件处理循环 (processor.ts:57-338)
+
 ```
 const stream = streamText(streamInput)
 for await (const value of stream.fullStream) {
@@ -781,7 +783,9 @@ for await (const value of stream.fullStream) {
     case "finish":  // 处理完成
     case "error":  // 错误
   }
-}```
+}
+```
+
 5.2 Doom Loop检测 (processor.ts:145-184)
 ```
 // 检查是否陷入无限循环
@@ -853,7 +857,8 @@ export async function shouldRetry(input: {
   
   // 检查错误是否可重试
   return isRetryableError(error)
-}```
+}
+```
 7. Loop的清理和结果返回
 7.1 循环结束清理 (prompt.ts:620-630)
 ```
