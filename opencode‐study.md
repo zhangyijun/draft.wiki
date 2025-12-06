@@ -124,10 +124,11 @@ const project: Info = {
   time: {
     created: Date.now(),
   },
-}```
+}
+```
 6. API文档集成（OpenAPI Integration）
 在packages/opencode/src/server/project.ts:18：
-schema: resolver(Project.Info.array()),  // 自动生成OpenAPI schema
+`schema: resolver(Project.Info.array()),  // 自动生成OpenAPI schema`
 Zod的设计模式
 1. Schema-First设计
 // 1. 先定义schema
@@ -135,7 +136,7 @@ Zod的设计模式
 // 2. 推导类型
 `type User = z.infer<typeof UserSchema>`
 // 3. 运行时验证
-const user = UserSchema.parse(data)
+`const user = UserSchema.parse(data)`
 2. 类型安全存储
 在packages/opencode/src/storage/storage.ts中：
 `await Storage.write<Info>(["project", "global"], project)  // 泛型类型安全`
@@ -287,7 +288,6 @@ Project模块提供了12个核心服务：
 11. 日志和监控
 12. 跨模块协作支持
 这些服务共同构成了OpenCode的多项目管理基础架构，支持在单个OpenCode实例中同时处理多个项目，每个项目都有独立的状
-▣  Plan · deepseek-chat · 1m 3s
 
 基于深入分析，我来为您详细解释OpenCode项目中AI的工作流程，并生成流程图来理解各关键模块的合作关系。
 OpenCode AI工作流程详细分析
