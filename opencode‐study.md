@@ -46,7 +46,8 @@
 Zod在OpenCode中的核心用法
 1. 类型定义和验证（Type Definition & Validation）
 在packages/opencode/src/project/project.ts:11-25：
-export const Info = z
+
+`export const Info = z
   .object({
     id: z.string(),
     worktree: z.string(),
@@ -60,7 +61,8 @@ export const Info = z
   .meta({
     ref: "Project",
   })
-export type Info = z.infer<typeof Info>
+export type Info = z.infer<typeof Info>`
+
 关键点：
 - z.object() 定义对象结构
 - z.string()、z.number() 定义基本类型
@@ -69,7 +71,8 @@ export type Info = z.infer<typeof Info>
 - z.infer<typeof Info> 从schema推导TypeScript类型
 2. 运行时验证（Runtime Validation）
 在packages/opencode/src/tool/tool.ts:50-60：
-toolInfo.execute = (args, ctx) => {
+
+`toolInfo.execute = (args, ctx) => {
   try {
     toolInfo.parameters.parse(args)  // 运行时验证
   } catch (error) {
@@ -82,14 +85,16 @@ toolInfo.execute = (args, ctx) => {
     )
   }
   return execute(args, ctx)
-}
+}`
 3. 工具参数定义（Tool Parameter Definition）
 在packages/opencode/src/tool/read.ts:21-25：
+`
 parameters: z.object({
   filePath: z.string().describe("The path to the file to read"),
   offset: z.coerce.number().describe("The line number to start reading from (0-based)").optional(),
   limit: z.coerce.number().describe("The number of lines to read (defaults to 2000)").optional(),
 }),
+`
 特点：
 - .describe() 提供参数描述（用于AI理解）
 - .coerce.number() 自动类型转换
@@ -105,14 +110,14 @@ export const ToolInvocation = z.discriminatedUnion("state", [ToolCall, ToolParti
 - 嵌套对象和数组
 5. 实际使用示例
 在packages/opencode/src/project/project.ts:33-40：
-const project: Info = {
+`const project: Info = {
   id: "global",
   worktree: "/",
   vcs: Info.shape.vcs.parse(Flag.OPENCODE_FAKE_VCS),  // 使用schema验证
   time: {
     created: Date.now(),
   },
-}
+}`
 6. API文档集成（OpenAPI Integration）
 在packages/opencode/src/server/project.ts:18：
 schema: resolver(Project.Info.array()),  // 自动生成OpenAPI schema
@@ -126,8 +131,9 @@ type User = z.infer<typeof UserSchema>
 const user = UserSchema.parse(data)
 2. 类型安全存储
 在packages/opencode/src/storage/storage.ts中：
-await Storage.write<Info>(["project", "global"], project)  // 泛型类型安全
+`await Storage.write<Info>(["project", "global"], project)  // 泛型类型安全`
 3. 错误处理
+`
 try {
   const validated = schema.parse(data)
 } catch (error) {
@@ -136,6 +142,7 @@ try {
     console.log(error.errors)
   }
 }
+`
 为什么使用Zod？
 1. 单一来源：Schema定义同时提供类型和验证
 2. 开发者体验：优秀的TypeScript集成
@@ -143,6 +150,7 @@ try {
 4. AI友好：.describe()提供自然语言描述
 5. 可扩展：支持复杂验证逻辑
 项目中的典型模式
+`
 // 模式1：定义导出schema和类型
 export const Schema = z.object({ ... })
 export type Type = z.infer<typeof Schema>
@@ -161,6 +169,7 @@ responses: {
     },
   },
 }
+`
 这种模式确保了从工具参数到API响应的全链路类型安全。
 
 Project模块提供的服务/功能
@@ -279,6 +288,7 @@ OpenCode AI工作流程详细分析
 OpenCode采用客户端-服务器架构，AI工作流程涉及多个核心模块的协作：
 用户输入 → 会话管理 → AI模型 → 工具执行 → 结果返回
 2. 核心模块协作流程图
+`
 graph TB
     subgraph "用户界面层"
         UI[用户界面/TUI]
@@ -333,10 +343,12 @@ graph TB
     TOOLS -->|工具结果| SPROC
     SPROC -->|最终响应| SM
     SM -->|更新会话| UI
+`
 3. 详细工作流程步骤
 阶段1：用户输入处理 (SessionPrompt.prompt())
 1. 用户输入 → 2. 解析代理/模型配置 → 3. 读取文件引用 → 4. 创建用户消息
 关键文件: packages/opencode/src/session/prompt.ts:84-120
+`
 // 输入验证
 const PromptInput = z.object({
   sessionID: Identifier.schema("session"),
@@ -345,18 +357,22 @@ const PromptInput = z.object({
   agent: z.string().optional(),
   // ... 其他参数
 })
+`
 阶段2：会话准备 (Session.create())
 1. 获取或创建会话 → 2. 加载代理配置 → 3. 准备系统提示 → 4. 构建工具列表
 关键文件: packages/opencode/src/session/index.ts
+`
 // 会话创建
 export async function create(input: {
   title?: string
   projectID?: string
   directory?: string
 }): Promise<Info>
+`
 阶段3：AI模型调用 (SessionProcessor.process())
 1. 选择AI提供商 → 2. 加载模型 → 3. 流式调用 → 4. 实时处理事件
 关键文件: packages/opencode/src/session/processor.ts:49-150
+`
 // 流式处理
 const stream = streamText(streamInput)
 for await (const value of stream.fullStream) {
@@ -366,10 +382,11 @@ for await (const value of stream.fullStream) {
     case "tool-call": // 工具调用
     case "tool-result": // 工具结果
   }
-}
+}`
 阶段4：工具执行 (ToolRegistry.execute())
 1. 验证工具参数 → 2. 检查权限 → 3. 执行工具 → 4. 返回结果
 关键文件: packages/opencode/src/tool/tool.ts:49-61
+`
 // 工具执行包装
 toolInfo.execute = (args, ctx) => {
   try {
@@ -378,7 +395,7 @@ toolInfo.execute = (args, ctx) => {
     throw new Error(`Invalid arguments: ${error}`)
   }
   return execute(args, ctx)
-}
+}`
 阶段5：结果处理和会话更新
 1. 更新工具状态 → 2. 计算成本 → 3. 生成摘要 → 4. 持久化存储
 4. 关键模块职责详解
@@ -431,6 +448,7 @@ toolInfo.execute = (args, ctx) => {
   - Web访问权限
   - 外部目录访问
 5. 数据流详细流程
+`
 sequenceDiagram
     participant U as 用户
     participant SP as SessionPrompt
@@ -465,6 +483,7 @@ sequenceDiagram
     AI-->>PROC: 最终响应
     PROC->>SM: 更新会话
     SM->>U: 显示结果
+`
 6. 状态管理和上下文维护
 6.1 实例状态管理 (Instance)
 - 基于工作目录的隔离状态
@@ -535,6 +554,7 @@ OpenCode Prompt Loop机制详细分析
 1. Loop的整体架构
 OpenCode的prompt loop是一个状态机驱动的循环处理系统，负责管理AI对话的完整生命周期。核心循环在packages/opencode/src/session/prompt.ts:234-630的loop函数中实现。
 2. Loop状态流程图
+`
 graph TD
     A[开始Loop] --> B{会话状态检查}
     B -->|空闲| C[获取会话消息]
@@ -564,8 +584,10 @@ graph TD
     R --> C
     
     G --> S[清理和返回结果]
+`
 3. Loop的核心状态机
 3.1 初始化和状态管理
+`
 export const loop = fn(Identifier.schema("session"), async (sessionID) => {
   const abort = start(sessionID)  // 启动会话
   if (!abort) {
@@ -583,7 +605,9 @@ export const loop = fn(Identifier.schema("session"), async (sessionID) => {
     // ... 循环逻辑
   }
 })
+`
 3.2 消息历史分析 (prompt.ts:250-277)
+`
 // 分析消息历史，找到关键消息
 let lastUser: MessageV2.User | undefined
 let lastAssistant: MessageV2.Assistant | undefined
@@ -603,9 +627,9 @@ for (let i = msgs.length - 1; i >= 0; i--) {
   if (task && !lastFinished) {
     tasks.push(...task)
   }
-}
+}`
 3.3 循环结束条件检查 (prompt.ts:270-277)
-// 检查是否应该退出循环
+`// 检查是否应该退出循环
 if (
   lastAssistant?.finish &&
   !["tool-calls", "unknown"].includes(lastAssistant.finish) &&
@@ -613,14 +637,14 @@ if (
 ) {
   log.info("exiting loop", { sessionID })
   break  // 退出循环
-}
+}`
 结束条件：
 1. 存在已完成的assistant消息
 2. 完成原因不是tool-calls或unknown
 3. user消息在assistant消息之前
 4. Loop的四种处理路径
 4.1 路径A：子任务处理 (prompt.ts:293-400)
-// pending subtask
+`// pending subtask
 if (task?.type === "subtask") {
   const taskTool = await TaskTool.init()
   // 创建assistant消息
@@ -642,9 +666,9 @@ if (task?.type === "subtask") {
   await Session.updateMessage(assistantMessage)
   
   continue  // 继续循环
-}
+}`
 4.2 路径B：压缩任务处理 (prompt.ts:402-418)
-// pending compaction
+`// pending compaction
 if (task?.type === "compaction") {
   const result = await SessionCompaction.process({
     messages: msgs,
@@ -660,8 +684,9 @@ if (task?.type === "compaction") {
   })
   if (result === "stop") break  // 压缩失败，停止循环
   continue  // 继续循环
-}
+}`
 4.3 路径C：自动压缩触发 (prompt.ts:420-433)
+`
 // context overflow, needs compaction
 if (
   lastFinished &&
@@ -675,13 +700,14 @@ if (
     auto: true,
   })
   continue  // 继续循环
-}
+}`
 溢出检查条件：
 1. 存在已完成的assistant消息
 2. 消息不是摘要
 3. 令牌使用超过模型限制
 4.4 路径D：正常AI处理 (prompt.ts:435-618)
 这是最主要的处理路径，包含完整的AI调用流程：
+`
 // normal processing
 const agent = await Agent.get(lastUser.agent)
 msgs = insertReminders({ messages: msgs, agent })  // 插入系统提醒
@@ -708,9 +734,11 @@ const result = await processor.process({
 })
 if (result === "stop") break  // 处理失败，停止循环
 continue  // 继续循环
+`
 5. SessionProcessor的内部循环
 在processor.process()内部，还有一个处理AI流式响应的循环：
 5.1 流事件处理循环 (processor.ts:57-338)
+`
 const stream = streamText(streamInput)
 for await (const value of stream.fullStream) {
   input.abort.throwIfAborted()
@@ -731,8 +759,9 @@ for await (const value of stream.fullStream) {
     case "finish":  // 处理完成
     case "error":  // 错误
   }
-}
+}`
 5.2 Doom Loop检测 (processor.ts:145-184)
+`
 // 检查是否陷入无限循环
 const parts = await MessageV2.parts(input.assistantMessage.id)
 const lastThree = parts.slice(-DOOM_LOOP_THRESHOLD)
@@ -754,6 +783,7 @@ if (
     throw new Permission.RejectedError(...)  // 拒绝执行
   }
 }
+`
 Doom Loop检测条件：
 1. 最近3个工具调用
 2. 都是同一个工具
@@ -761,6 +791,7 @@ Doom Loop检测条件：
 4. 工具状态不是pending
 6. Loop的错误处理和恢复
 6.1 错误捕获 (processor.ts:339-380)
+`
 } catch (e: any) {
   log.error("process", { error: e })
   
@@ -783,7 +814,9 @@ Doom Loop检测条件：
   
   throw e  // 抛出错误
 }
+`
 6.2 重试机制 (session/retry.ts)
+`
 export async function shouldRetry(input: {
   sessionID: string
   error: any
@@ -798,9 +831,10 @@ export async function shouldRetry(input: {
   
   // 检查错误是否可重试
   return isRetryableError(error)
-}
+}`
 7. Loop的清理和结果返回
 7.1 循环结束清理 (prompt.ts:620-630)
+`
 SessionCompaction.prune({ sessionID })  // 清理压缩数据
 // 返回最终结果
 for await (const item of MessageV2.stream(sessionID)) {
@@ -810,8 +844,9 @@ for await (const item of MessageV2.stream(sessionID)) {
     q.resolve(item)  // 通知等待的回调
   }
   return item
-}
+}`
 7.2 回调队列管理 (prompt.ts:209-232)
+`
 export function cancel(sessionID: string) {
   log.info("cancel", { sessionID })
   const s = state()
@@ -824,7 +859,7 @@ export function cancel(sessionID: string) {
   }
   delete s[sessionID]
   SessionStatus.set(sessionID, { type: "idle" })
-}
+}`
 8. Loop的关键设计模式
 8.1 生产者-消费者模式
 - 生产者: SessionPrompt.prompt() 创建用户消息
@@ -835,6 +870,7 @@ export function cancel(sessionID: string) {
 - 转换: 基于消息历史和任务类型的状态转换
 - 事件: 流事件驱动状态更新
 8.3 责任链模式
+`
 // 处理路径的责任链
 if (task?.type === "subtask") {
   // 处理子任务
@@ -844,18 +880,19 @@ if (task?.type === "subtask") {
   // 触发自动压缩
 } else {
   // 正常AI处理
-}
+}`
 8.4 观察者模式
 - 主题: 会话状态变化
 - 观察者: 回调队列中的等待者
 - 通知: 结果返回时通知所有观察者
 9. Loop的性能优化
 9.1 懒加载和缓存
+`
 const state = Instance.state(() => {
   // 状态懒加载
   const data: Record<string, { abort: AbortController; callbacks: any[] }> = {}
   return data
-})
+})`
 9.2 流式处理
 - 实时处理AI响应
 - 渐进式工具调用
