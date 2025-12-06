@@ -389,10 +389,14 @@ for await (const value of stream.fullStream) {
     case "tool-call": // 工具调用
     case "tool-result": // 工具结果
   }
-}```
+}
+```
+
 阶段4：工具执行 (ToolRegistry.execute())
 1. 验证工具参数 → 2. 检查权限 → 3. 执行工具 → 4. 返回结果
+
 关键文件: packages/opencode/src/tool/tool.ts:49-61
+
 ```
 // 工具执行包装
 toolInfo.execute = (args, ctx) => {
