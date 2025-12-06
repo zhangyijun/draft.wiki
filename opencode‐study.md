@@ -108,7 +108,8 @@ parameters: z.object({
 ```
 export const ToolInvocation = z.discriminatedUnion("state", [ToolCall, ToolPartialCall, ToolResult]).meta({
   ref: "ToolInvocation",
-})```
+})
+```
 高级特性：
 - z.discriminatedUnion() 区分联合类型
 - .meta({ ref: "..." }) 添加元数据
@@ -130,9 +131,9 @@ schema: resolver(Project.Info.array()),  // 自动生成OpenAPI schema
 Zod的设计模式
 1. Schema-First设计
 // 1. 先定义schema
-const UserSchema = z.object({ name: z.string(), age: z.number() })
+`const UserSchema = z.object({ name: z.string(), age: z.number() })`
 // 2. 推导类型
-type User = z.infer<typeof UserSchema>
+`type User = z.infer<typeof UserSchema>`
 // 3. 运行时验证
 const user = UserSchema.parse(data)
 2. 类型安全存储
@@ -401,7 +402,8 @@ toolInfo.execute = (args, ctx) => {
     throw new Error(`Invalid arguments: ${error}`)
   }
   return execute(args, ctx)
-}```
+}
+```
 阶段5：结果处理和会话更新
 1. 更新工具状态 → 2. 计算成本 → 3. 生成摘要 → 4. 持久化存储
 4. 关键模块职责详解
@@ -454,6 +456,7 @@ toolInfo.execute = (args, ctx) => {
   - Web访问权限
   - 外部目录访问
 5. 数据流详细流程
+
 ```mermaid
 sequenceDiagram
     participant U as 用户
@@ -558,7 +561,8 @@ OpenCode的AI工作流程体现了模块化、可扩展、类型安全的设计�
 基于对代码的深入分析，我来详细解释OpenCode中prompt的loop机制：
 OpenCode Prompt Loop机制详细分析
 1. Loop的整体架构
-OpenCode的prompt loop是一个状态机驱动的循环处理系统，负责管理AI对话的完整生命周期。核心循环在packages/opencode/src/session/prompt.ts:234-630的loop函数中实现。
+OpenCode的prompt loop是一个状态机驱动的循环处理系统，负责管理AI对话的完整生命周期。核心循环在
+packages/opencode/src/session/prompt.ts:234-630的loop函数中实现。
 2. Loop状态流程图
 ```mermaid
 graph TD
@@ -633,7 +637,8 @@ for (let i = msgs.length - 1; i >= 0; i--) {
   if (task && !lastFinished) {
     tasks.push(...task)
   }
-}```
+}
+```
 3.3 循环结束条件检查 (prompt.ts:270-277)
 ```
 // 检查是否应该退出循环
@@ -644,7 +649,8 @@ if (
 ) {
   log.info("exiting loop", { sessionID })
   break  // 退出循环
-}```
+}
+```
 结束条件：
 1. 存在已完成的assistant消息
 2. 完成原因不是tool-calls或unknown
@@ -674,7 +680,8 @@ if (task?.type === "subtask") {
   await Session.updateMessage(assistantMessage)
   
   continue  // 继续循环
-}```
+}
+```
 4.2 路径B：压缩任务处理 (prompt.ts:402-418)
 ```
 // pending compaction
@@ -693,7 +700,8 @@ if (task?.type === "compaction") {
   })
   if (result === "stop") break  // 压缩失败，停止循环
   continue  // 继续循环
-}```
+}
+```
 4.3 路径C：自动压缩触发 (prompt.ts:420-433)
 ```
 // context overflow, needs compaction
@@ -709,7 +717,8 @@ if (
     auto: true,
   })
   continue  // 继续循环
-}```
+}
+```
 溢出检查条件：
 1. 存在已完成的assistant消息
 2. 消息不是摘要
@@ -853,7 +862,8 @@ for await (const item of MessageV2.stream(sessionID)) {
     q.resolve(item)  // 通知等待的回调
   }
   return item
-}```
+}
+```
 7.2 回调队列管理 (prompt.ts:209-232)
 ```
 export function cancel(sessionID: string) {
@@ -868,7 +878,8 @@ export function cancel(sessionID: string) {
   }
   delete s[sessionID]
   SessionStatus.set(sessionID, { type: "idle" })
-}```
+}
+```
 8. Loop的关键设计模式
 8.1 生产者-消费者模式
 - 生产者: SessionPrompt.prompt() 创建用户消息
@@ -889,19 +900,22 @@ if (task?.type === "subtask") {
   // 触发自动压缩
 } else {
   // 正常AI处理
-}```
+}
+```
 8.4 观察者模式
 - 主题: 会话状态变化
 - 观察者: 回调队列中的等待者
 - 通知: 结果返回时通知所有观察者
 9. Loop的性能优化
 9.1 懒加载和缓存
+
 ```
 const state = Instance.state(() => {
   // 状态懒加载
   const data: Record<string, { abort: AbortController; callbacks: any[] }> = {}
   return data
-})```
+})
+```
 9.2 流式处理
 - 实时处理AI响应
 - 渐进式工具调用
