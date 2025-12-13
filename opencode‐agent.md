@@ -77,22 +77,22 @@ flowchart TD
 ```mermaid
 flowchart TD
     Start[权限合并函数调用] --> NormalizeBashBase[规范化base.bash权限]
-    NormalizeBashBase -->|string类型| ConvertToObject1[转换为{"*": value}]
+    NormalizeBashBase -->|string类型| ConvertToObject1[转换为"*": value]
     NormalizeBashBase -->|object类型| KeepAsIs1[保持原样]
     
     KeepAsIs1 --> NormalizeBashOverride[规范化override.bash权限]
     ConvertToObject1 --> NormalizeBashOverride
     
-    NormalizeBashOverride -->|string类型| ConvertToObject2[转换为{"*": value}]
+    NormalizeBashOverride -->|string类型| ConvertToObject2[转换为"*": value]
     NormalizeBashOverride -->|object类型| KeepAsIs2[保持原样]
     
     KeepAsIs2 --> MergeDeep[深度合并权限对象]
     ConvertToObject2 --> MergeDeep
     
     MergeDeep --> ProcessBashField{处理合并后的bash字段}
-    ProcessBashField -->|string类型| ConvertToDefault[转换为{"*": value}]
-    ProcessBashField -->|object类型| MergeWithDefault[与{"*": "allow"}深度合并]
-    ProcessBashField -->|undefined| SetDefault[设置为{"*": "allow"}]
+    ProcessBashField -->|string类型| ConvertToDefault[转换为"*": value ]
+    ProcessBashField -->|object类型| MergeWithDefault[与 "*": "allow" 深度合并]
+    ProcessBashField -->|undefined| SetDefault[设置为 "*": "allow" ]
     
     ConvertToDefault --> BuildResult
     MergeWithDefault --> BuildResult
@@ -104,7 +104,7 @@ flowchart TD
 3. 代理获取流程 (Agent.get)
 ```mermaid
 flowchart TD
-    Start[Agent.get(agentName)调用] --> GetState[调用state获取状态]
+    Start[Agent.get<agentName>调用] --> GetState[调用state获取状态]
     GetState --> CheckInit{状态是否已初始化?}
     
     CheckInit -->|否| InitState[执行状态初始化流程]
