@@ -81,7 +81,7 @@ flowchart TD
 2. 客户端创建流程
 ```mermaid
 flowchart TD
-    Start[create(key, mcp)调用] --> CheckEnabled{mcp.enabled=false?}
+    Start[create<key, mcp>调用] --> CheckEnabled{mcp.enabled=false?}
     CheckEnabled -->|是| ReturnDisabled[返回undefined]
     CheckEnabled -->|否| CheckType{判断mcp.type}
     
@@ -128,8 +128,8 @@ flowchart TD
 3. 动态添加流程
 ```mermaid
 flowchart TD
-    Start[MCP.add(name, mcp)调用] --> GetState[获取当前状态]
-    GetState --> Create[调用create(name, mcp)]
+    Start[MCP.add<name, mcp>调用] --> GetState[获取当前状态]
+    GetState --> Create[调用create<name, mcp>]
     Create --> CheckResult{创建结果}
     
     CheckResult -->|undefined| SetFailed[设置status为failed]
@@ -147,11 +147,11 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Start[MCP.tools()调用] --> GetState[获取状态和客户端]
+    Start[MCP.tools调用] --> GetState[获取状态和客户端]
     GetState --> InitResult[初始化结果对象]
     InitResult --> ForEach[遍历所有客户端]
     
-    ForEach --> GetClientTools[调用client.tools()]
+    ForEach --> GetClientTools[调用client.tools]
     GetClientTools --> CheckSuccess{获取成功?}
     
     CheckSuccess -->|失败| UpdateFailed[更新状态为failed]
