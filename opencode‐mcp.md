@@ -87,7 +87,7 @@ flowchart TD
     
     CheckType -->|remote| RemoteFlow
     CheckType -->|local| LocalFlow
-    
+
     subgraph RemoteFlow[远程连接流程]
         R1[初始化传输列表] --> R2[遍历传输方式]
         R2 --> R3[尝试StreamableHTTP]
@@ -98,7 +98,7 @@ flowchart TD
         R7 -->|是| R5
         R7 -->|否| R8[记录failed状态]
     end
-    
+
     subgraph LocalFlow[本地连接流程]
         L1[解析command和args] --> L2[设置环境变量]
         L2 --> L3[创建StdioClientTransport]
@@ -144,6 +144,7 @@ flowchart TD
     UpdateBoth --> ReturnUpdated[返回更新后的状态]
 ```
 4. 工具获取流程
+
 ```mermaid
 flowchart TD
     Start[MCP.tools()调用] --> GetState[获取状态和客户端]
