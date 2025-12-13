@@ -102,12 +102,14 @@ const output = text + "\n\n" + [
 ].join("\n")
 ```
 3. 主要事件通知
+
 | 事件类型 | 触发时机 | 数据内容 |
 |---------|---------|---------|
 | ctx.metadata 调用 | 初始化和每次工具更新 | 标题、会话ID、工具执行摘要 |
 | MessageV2.Event.PartUpdated | 子会话中任何工具部分更新 | 完整的工具部分数据 |
 | SessionPrompt.prompt 内部事件 | 子代理执行期间 | AI响应流、工具调用等 |
 | SessionPrompt.cancel | 父任务被中止时 | 会话ID |
+
 4. 执行流程图
 ```mermaid
 flowchart TD
