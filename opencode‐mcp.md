@@ -1,6 +1,9 @@
 MCP (Model Context Protocol) 实现流程分析
+
 概述
+
 MCP模块负责管理OpenCode与外部MCP服务器的连接，实现了Model Context Protocol客户端功能。它支持远程HTTP/SSE连接和本地进程连接两种模式，提供统一的工具管理和状态跟踪机制。
+
 主要数据结构
 1. 状态定义
 ```
